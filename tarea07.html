@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Componentes de Arduino</title>
+  <style>
+    :root{
+      --bg: #0f111a;
+      --card: #141821;
+      --text: #e8eaf6;
+      --muted: #aab4d3;
+      --accent: #4cc9f0;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    header.site-header { padding: 2rem 1rem; text-align: center; border-bottom: 1px solid #2a2f4a; }
+    header .site-header h1 { margin: 0 0 .25rem; font-size: 2rem; }
+    header .site-header p { margin: 0; color: var(--muted); }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+
+    .intro { margin: 1rem 0 2rem; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .card { background: #1e2230; border-radius: 12px; padding: 1rem; border: 1px solid #2c3150; }
+    .card h3 { margin-top: 0; color: #e9f0ff; }
+    .card p { color: #d6dff5; }
+    .card ul { margin: 0.25rem 0 0.5rem 1.1rem; color: #d4daf3; }
+    code { background: #111524; padding: 0.25rem 0.5rem; border-radius: 6px; font-family: ui-monospace,SFMono-Regular,Monaco,Consolas,"Liberation Mono"; font-size: 0.85em; color: #e8e8e8; }
+    pre { background: #0b0f1a; padding: 0.5rem; border-radius: 6px; overflow: auto; }
+    @media (max-width: 600px){
+      header.site-header { padding: 1rem; }
+    }
+    .site-footer { text-align: center; color: var(--muted); padding: 1rem; border-top: 1px solid #2a2f4a; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Componentes de Arduino</h1>
+    <p>Sensores y hardware compatibles para proyectos con Arduino</p>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p>Esta página ofrece una guía rápida de componentes comunes: sensores de temperatura, humedad, distancia, acelerómetro/giroscopio, comunicación, y más.</p>
+    </section>
+
+    <section class="grid" aria-label="Tarjetas de componentes Arduino">
+      <!-- Repite las tarjetas como en la opción anterior -->
+      <article class="card">
+        <h3>Sensor de temperatura y humedad</h3>
+        <p>Ejemplos: DHT11, DHT22, AM2302. Medición de temperatura y humedad relativa.</p>
+        <ul>
+          <li>Uso típico: lectura con un pin digital/entrada GPIO.</li>
+          <li>Ejemplo de pin: DHT_PIN (digital).</li>
+        </ul>
+        <code>Ejemplo de código (Arduino):</code>
+        <pre><code class="language-cpp">
+#include &lt;DHT.h&gt;
+#define DHTPIN 2
+#define DHTTYPE DHT22
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+}
+
+void loop() {
+  float h = dht.readHumidity();
+  float t = dht.readTemperature();
+  if (isnan(h) || isnan(t)) return;
+  Serial.print("Temp: "); Serial.print(t);
+  Serial.print(" C  Hum: "); Serial.print(h);
+  Serial.println(" %");
+  delay(2000);
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Sensor de distancia (Ultrasónico)</h3>
+        <p>Ejemplos: HC-SR04. Mide distancia usando pulsos ultrasónicos.</p>
+        <ul>
+          <li>Uso típico: dos pines (Trig y Echo).</li>
+          <li>Ejemplo de pin: TRIG_PIN, ECHO_PIN.</li>
+        </ul>
+        <code>Ejemplo de código (Arduino):</code>
+        <pre><code class="language-cpp">
+/* HC-SR04 con arduino */
+const int TRIG_PIN = 9;
+const int ECHO_PIN = 10;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+}
+void loop() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH);
+  float distance = duration * 0.0343 / 2;
+  Serial.print("Distance: "); Serial.print(distance); Serial.println(" cm");
+  delay(500);
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Acelerómetro y giroscopio</h3>
+        <p>Ejemplos: MPU-6050, BNO055. Medición de aceleración y rotación.</p>
+        <ul>
+          <li>Uso típico: comunicación I2C.</li>
+          <li>Ejemplo de pines: SDA, SCL (A4/A5 en Arduino Uno).</li>
+        </ul>
+        <code>Ejemplo de código (Arduino):</code>
+        <pre><code class="language-cpp">
+#include &lt;Wire.h&gt;
+#include &lt;MPU6050.h&gt;
+
+MPU6050 mpu;
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  mpu.initialize();
+}
+
+void loop() {
+  int16_t ax, ay, az;
+  int16_t gx, gy, gz;
+  mpu.getAcceleration(&ax, &ay, &az);
+  mpu.getRotation(&gx, &gy, &gz);
+  Serial.print("A:"); Serial.print(ax);
+  // ... imprimir valores según necesidad
+  delay(500);
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Módulo de salida analógica (DAC) y PWM</h3>
+        <p>Ejemplos: MCP4725 (DAC I2C), PWM puro en pines digitales.</p>
+        <ul>
+          <li>Uso típico: generar voltajes analógicos o señales PWM para control.</li>
+        </ul>
+        <code>Ejemplo de código (Arduino, DAC MCP4725):</code>
+        <pre><code class="language-cpp">
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_MCP4725.h&gt;
+
+Adafruit_MCP4725 dac;
+
+void setup() {
+  Serial.begin(9600);
+  dac.begin(0x60);
+}
+void loop() {
+  dac.setVoltage(2048, false); // medio voltaje
+  delay(1000);
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Módulo Wi‑Fi: ESP8266 / ESP32</h3>
+        <p>Conexión a Internet, MQTT, HTTP. Requiere 3.3V y pinout específico.</p>
+        <ul>
+          <li>Uso típico: programar como Arduino o usar como co-procesador.</li>
+        </ul>
+        <code>Ejemplo de código (Arduino con ESP8266):</code>
+        <pre><code class="language-cpp">
+#include &lt;ESP8266WiFi.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("SSID","password");
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.println("Conectado");
+}
+
+void loop() {
+  // mensajes MQTT/HTTP
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Módulo de relé</h3>
+        <p>Controla dispositivos de alto voltaje (230V/110V) con una señal de Arduino.</p>
+        <ul>
+          <li>Uso típico: activar/desactivar cargas con un transistor dentro del módulo.</li>
+        </ul>
+        <code>Ejemplo de código (Arduino):</code>
+        <pre><code class="language-cpp">
+const int RELAY_PIN = 7;
+
+void setup() {
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW); // desactivado
+}
+
+void loop() {
+  digitalWrite(RELAY_PIN, HIGH); // activar
+  delay(1000);
+  digitalWrite(RELAY_PIN, LOW);  // desactivar
+  delay(1000);
+}
+        </code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Cámara y sensores ópticos</h3>
+        <p>Ejemplos: sensor de color TCS34725, sensor de distancia IR, cámaras básicas.</p>
+        <ul>
+          <li>Uso típico: lectura de datos de sensor o captura de imagen simple.</li>
+        </ul>
+        <code>Ejemplo de código (TCS34725):</code>
+        <pre><code class="language-cpp">
+#include &lt;Adafruit_TCS34725.h&gt;
+
+Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_50MS, TCS34725_GAIN_4X);
+
+void setup() {
+  Serial.begin(9600);
+  tcs.begin();
+}
+void loop() {
+  uint16_t r, g, b, c;
+  tcs.getRawData(&r, &g, &b, &c);
+  Serial.print("R "); Serial.print(r);
+  Serial.print(" G "); Serial.print(g);
+  Serial.print(" B "); Serial.println(b);
+  delay(500);
+}
+        </code></pre>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Guía básica de componentes compatibles con Arduino. Consulta las hojas de datos oficiales para cables, voltajes y pinouts.</p>
+  </footer>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BOTÓN REGRESAR -->
+<div class="back-bottom">
+  <a href="index.html" class="back-bottom-btn">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+       ← Volver al Portafolio
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p><span class="rojo">⚑</span> <span>Centro de Bachillerato Tecnológico Industrial y Social 144</span></p>
+    <p>Especialidad: <span>Inteligencia Artificial</span></p>
+    <p>Alumno: <span>Angel de Jesús García Palacios</span></p>
+    <p>Profesor: <span>Jordy Chirino Balcázar</span></p>
+    <div class="checkered-bottom"></div>
+</footer>
+
+</body>
+</html>
