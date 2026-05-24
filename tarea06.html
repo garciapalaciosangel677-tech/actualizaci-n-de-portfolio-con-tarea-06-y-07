@@ -510,9 +510,86 @@
     .section-header { flex-direction: column; gap: 0.5rem; }
     .lap-number { font-size: 3rem; }
   }
+
+  /* ── ÍNDICE VERTICAL ── */
+  .side-index {
+    position: fixed;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+  }
+  .side-index a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .side-index a .idx-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.1rem;
+    color: rgba(245,245,245,0.45);
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: rgba(10,10,10,0.88);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px 0 0 4px;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.2s, transform 0.2s, color 0.2s;
+    pointer-events: none;
+  }
+  .side-index a .idx-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .side-index a:hover .idx-label,
+  .side-index a.active .idx-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .side-index a:hover .idx-dot,
+  .side-index a.active .idx-dot {
+    background: var(--rojo);
+    border-color: var(--rojo);
+    box-shadow: 0 0 8px rgba(225,6,0,0.7);
+    transform: scale(1.4);
+  }
+  .side-index a.active .idx-label {
+    color: var(--rojo);
+    border-color: rgba(225,6,0,0.3);
+  }
+  @media (max-width: 720px) {
+    .side-index { display: none; }
+  }
 </style>
 </head>
 <body>
+
+<!-- ══ ÍNDICE VERTICAL ══ -->
+<nav class="side-index" id="sideIndex">
+  <a href="#variables"><span class="idx-label">01 · Variables</span><span class="idx-dot"></span></a>
+  <a href="#tipos"><span class="idx-label">02 · Tipos</span><span class="idx-dot"></span></a>
+  <a href="#operadores"><span class="idx-label">03 · Operadores</span><span class="idx-dot"></span></a>
+  <a href="#condicionales"><span class="idx-label">04 · Condicionales</span><span class="idx-dot"></span></a>
+  <a href="#bucles"><span class="idx-label">05 · Bucles</span><span class="idx-dot"></span></a>
+  <a href="#funciones"><span class="idx-label">06 · Funciones</span><span class="idx-dot"></span></a>
+  <a href="#listas"><span class="idx-label">07 · Listas</span><span class="idx-dot"></span></a>
+  <a href="#clases"><span class="idx-label">08 · Clases</span><span class="idx-dot"></span></a>
+</nav>
 
 <!-- ══ HERO ══ -->
 <div class="hero">
@@ -1289,5 +1366,38 @@
     <div class="checkered-bottom"></div>
 </footer>
 
+<script>
+  // Scroll spy — resalta el enlace de la sección visible
+  const sections = ['variables','tipos','operadores','condicionales','bucles','funciones','listas','clases'];
+  const links = document.querySelectorAll('.side-index a');
+
+  function updateActive() {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - window.innerHeight / 2) {
+        current = id;
+      }
+    });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+
+  // Smooth scroll con offset para el nav-strip pegajoso
+  links.forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        const offset = 60;
+        window.scrollTo({ top: target.offsetTop - offset, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
 </body>
 </html>
